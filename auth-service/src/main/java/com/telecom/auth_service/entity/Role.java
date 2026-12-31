@@ -35,7 +35,30 @@ public class Role {
         createdAt = LocalDateTime.now();
     }
 
+    // User <-> Role relationship
     @Builder.Default
     @ManyToMany(mappedBy = "roles", fetch = FetchType.LAZY)
     private Set<User> users = new HashSet<>();
+
+    // Role <-> Permission relationship
+    @Builder.Default
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+            name = "role_permissions",
+            joinColumns = @JoinColumn(name = "role_id"),
+            inverseJoinColumns = @JoinColumn(name = "permission_id")
+    )
+    private Set<Permission> permissions = new HashSet<>();
+
+    public void addPermission(Permission permission) {
+        if (permission != null && this.permissions.add(permission)) {
+            permission.getRoles().add(this);
+        }
+    }
+
+    public void removePermission(Permission permission) {
+        if (permission != null && this.permissions.remove(permission)) {
+            permission.getRoles().remove(this);
+        }
+    }
 }
